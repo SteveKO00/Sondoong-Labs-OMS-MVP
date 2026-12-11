@@ -172,8 +172,9 @@ Danh sách test case chi tiết nằm ở `docs/test-plan.md`; test được vi�
 | Test đồng thời (Postgres thật) | 8 test: hai đơn tranh hết tồn một SKU; bấm xuất kho / nhận hàng 5 lần cùng lúc; 10 điều chỉnh đồng thời; nhập trùng đơn sàn cùng lúc; không deadlock; Reset chen giữa thao tác | Pass |
 | UAT trên trình duyệt | 14 kịch bản, 108 điểm kiểm tra, chạy tự động bằng headless Chrome trên bản build production, gồm cả màn hình điện thoại 390px | Pass |
 | CI | GitHub Actions chạy 3 lớp trên mỗi pull request | Pass |
+| Live (L4) | 14 kịch bản UAT, 108 điểm kiểm tra trên link Vercel + Neon | Pass |
 
-Các lớp trên chạy với PostgreSQL cục bộ. _[Sau khi deploy: chạy lại kịch bản UAT trên link live và ghi kết quả ở đây.]_
+Các lớp trên chạy với PostgreSQL cục bộ. Sau khi deploy, toàn bộ 14 kịch bản UAT (108 điểm kiểm tra) chạy lại trên link live https://sondoong-labs-oms-mvp.vercel.app ngày 2026-12-11: **108/108 pass**, không lỗi JavaScript.
 
 ## 6. Ý tưởng bổ sung về nghiệp vụ
 

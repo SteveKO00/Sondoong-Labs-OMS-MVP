@@ -1,5 +1,5 @@
 {
-  "base": "http://localhost:3000",
+  "base": "https://sondoong-labs-oms-mvp.vercel.app",
   "total": 108,
   "failed": 0,
   "results": [

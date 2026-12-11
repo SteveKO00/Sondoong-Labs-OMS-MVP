@@ -4,8 +4,8 @@ Bài test Intern SWE 2026, Sondoong Labs.
 
 | | |
 |---|---|
-| Live demo | _[điền link Vercel sau khi deploy]_ |
-| Mã nguồn | _[điền link Git]_ |
+| Live demo | https://sondoong-labs-oms-mvp.vercel.app |
+| Mã nguồn | https://github.com/SteveKO00/Sondoong-Labs-OMS-MVP |
 | Tài khoản | Không cần đăng nhập. Chọn vai trò Sales / Kho / Admin ở góc trên bên phải. |
 | Dùng thử nhanh | Mở mục "Kịch bản UAT" trong app; bấm "Reset dữ liệu demo" để làm lại từ đầu. |
 

@@ -2,6 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import { DomainError } from "@/domain/errors";
 import type { Uom } from "@/domain/uom";
 import type { Db } from "../db/client";
+import { runTx } from "../db/tx";
 import { customers, products, productUoms, suppliers } from "../db/schema";
 import { initStockLevel } from "./inventory.service";
 
@@ -86,7 +87,7 @@ export async function createProduct(db: Db, input: CreateProductInput) {
   assertNonNegInt(input.reorderLevel, "Ngưỡng cảnh báo");
   assertNonNegInt(input.reorderQty, "Số lượng nhập gợi ý");
 
-  return db.transaction(async (tx) => {
+  return runTx(db, async (tx) => {
     const dup = await tx.select({ id: products.id }).from(products).where(eq(products.sku, sku));
     if (dup.length > 0) throw new DomainError(`Mã SKU ${sku} đã tồn tại.`);
     const [row] = await tx
@@ -132,7 +133,7 @@ export async function updateProduct(db: Db, productId: number, input: UpdateProd
   if (input.reorderQty !== undefined) assertNonNegInt(input.reorderQty, "Số lượng nhập gợi ý");
   for (const price of Object.values(input.prices ?? {})) assertNonNegInt(price, "Giá");
 
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const [product] = await tx.select().from(products).where(eq(products.id, productId)).for("update");
     if (!product) throw new DomainError("Sản phẩm không tồn tại.");
     await tx
@@ -154,4 +155,87 @@ export async function updateProduct(db: Db, productId: number, input: UpdateProd
       await tx.update(productUoms).set({ priceCents }).where(eq(productUoms.id, row.id));
     }
   });
+}
+
+export type CustomerInput = { code: string; name: string; phone?: string; address?: string };
+
+/** Khách sỉ mới (khách sàn được tạo tự động khi nhập đơn sàn). */
+export async function createCustomer(db: Db, input: CustomerInput) {
+  const code = input.code.trim().toUpperCase();
+  const name = input.name.trim();
+  if (!code) throw new DomainError("Phải nhập mã khách hàng.");
+  if (!name) throw new DomainError("Phải nhập tên khách hàng.");
+  return runTx(db, async (tx) => {
+    const dup = await tx.select({ id: customers.id }).from(customers).where(eq(customers.code, code));
+    if (dup.length > 0) throw new DomainError(`Mã khách hàng ${code} đã tồn tại.`);
+    const [row] = await tx
+      .insert(customers)
+      .values({ code, name, type: "WHOLESALE", phone: input.phone?.trim() || null, address: input.address?.trim() || null })
+      .returning({ id: customers.id });
+    return { id: row.id, code };
+  });
+}
+
+export async function updateCustomer(
+  db: Db,
+  customerId: number,
+  input: { name: string; phone?: string; address?: string; isActive: boolean },
+): Promise<void> {
+  const name = input.name.trim();
+  if (!name) throw new DomainError("Phải nhập tên khách hàng.");
+  const updated = await db
+    .update(customers)
+    .set({ name, phone: input.phone?.trim() || null, address: input.address?.trim() || null, isActive: input.isActive })
+    .where(eq(customers.id, customerId))
+    .returning({ id: customers.id });
+  if (updated.length !== 1) throw new DomainError("Khách hàng không tồn tại.");
+}
+
+export async function getCustomer(db: Db, customerId: number) {
+  const [row] = await db.select().from(customers).where(eq(customers.id, customerId));
+  if (!row) throw new DomainError("Khách hàng không tồn tại.");
+  return row;
+}
+
+export type SupplierInput = { code: string; name: string; contact?: string };
+
+export async function createSupplier(db: Db, input: SupplierInput) {
+  const code = input.code.trim().toUpperCase();
+  const name = input.name.trim();
+  if (!code) throw new DomainError("Phải nhập mã nhà cung cấp.");
+  if (!name) throw new DomainError("Phải nhập tên nhà cung cấp.");
+  return runTx(db, async (tx) => {
+    const dup = await tx.select({ id: suppliers.id }).from(suppliers).where(eq(suppliers.code, code));
+    if (dup.length > 0) throw new DomainError(`Mã nhà cung cấp ${code} đã tồn tại.`);
+    const [row] = await tx
+      .insert(suppliers)
+      .values({ code, name, contact: input.contact?.trim() || null })
+      .returning({ id: suppliers.id });
+    return { id: row.id, code };
+  });
+}
+
+export async function updateSupplier(
+  db: Db,
+  supplierId: number,
+  input: { name: string; contact?: string; isActive: boolean },
+): Promise<void> {
+  const name = input.name.trim();
+  if (!name) throw new DomainError("Phải nhập tên nhà cung cấp.");
+  const updated = await db
+    .update(suppliers)
+    .set({ name, contact: input.contact?.trim() || null, isActive: input.isActive })
+    .where(eq(suppliers.id, supplierId))
+    .returning({ id: suppliers.id });
+  if (updated.length !== 1) throw new DomainError("Nhà cung cấp không tồn tại.");
+}
+
+export async function getSupplier(db: Db, supplierId: number) {
+  const [row] = await db.select().from(suppliers).where(eq(suppliers.id, supplierId));
+  if (!row) throw new DomainError("Nhà cung cấp không tồn tại.");
+  return row;
+}
+
+export async function listAllSuppliers(db: Db) {
+  return db.select().from(suppliers).orderBy(asc(suppliers.code));
 }

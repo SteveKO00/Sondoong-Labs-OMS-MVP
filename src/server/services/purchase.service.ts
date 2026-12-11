@@ -4,6 +4,7 @@ import { assertPoTransition, type PoStatus } from "@/domain/po-status";
 import { toBaseQty, type Uom } from "@/domain/uom";
 import { docNo } from "@/lib/doc-no";
 import type { Db } from "../db/client";
+import { runTx } from "../db/tx";
 import { products, productUoms, purchaseOrderItems, purchaseOrders, suppliers } from "../db/schema";
 import { listLowStock, receiveStock } from "./inventory.service";
 
@@ -26,6 +27,7 @@ async function createPoInTx(tx: Db, input: CreatePoInput) {
   if (input.lines.length === 0) throw new DomainError("Đơn nhập phải có ít nhất 1 dòng hàng.");
   const [supplier] = await tx.select().from(suppliers).where(eq(suppliers.id, input.supplierId));
   if (!supplier) throw new DomainError("Nhà cung cấp không tồn tại.");
+  if (!supplier.isActive) throw new DomainError(`Nhà cung cấp ${supplier.code} đã ngừng giao dịch.`);
   const productIds = [...new Set(input.lines.map((l) => l.productId))];
   const productRows = await tx.select().from(products).where(inArray(products.id, productIds));
   const uomRows = await tx.select().from(productUoms).where(inArray(productUoms.productId, productIds));
@@ -61,7 +63,7 @@ async function createPoInTx(tx: Db, input: CreatePoInput) {
 }
 
 export async function createPurchaseOrder(db: Db, input: CreatePoInput) {
-  return db.transaction((tx) => createPoInTx(tx, input));
+  return runTx(db, (tx) => createPoInTx(tx, input));
 }
 
 /** Khoá PO, kiểm tra state machine, đổi trạng thái có điều kiện (chống nhận 2 lần). */
@@ -84,13 +86,13 @@ async function transition(
 }
 
 export async function placePurchaseOrder(db: Db, poId: number): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     await transition(tx, poId, "ORDERED", { orderedAt: new Date() });
   });
 }
 
 export async function cancelPurchaseOrder(db: Db, poId: number): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     await transition(tx, poId, "CANCELLED", { cancelledAt: new Date() });
   });
 }
@@ -99,15 +101,17 @@ export type ReceiveLineInput = { itemId: number; qtyReceived: number };
 
 /**
  * ORDERED -> RECEIVED, nhận 1 lần. Không truyền `received` = nhận đủ;
- * dòng không có trong `received` cũng coi như nhận đủ. Số thực nhận có thể ít hoặc nhiều hơn số đặt.
+ * dòng không có trong `received` cũng coi như nhận đủ. Số thực nhận có thể ít hơn số đặt;
+ * nhiều hơn số đặt chỉ được khi người nhận đã xác nhận `allowOverReceive` (chống gõ nhầm).
  */
 export async function receivePurchaseOrder(
   db: Db,
   poId: number,
   received?: ReceiveLineInput[],
   createdBy?: string,
+  opts: { allowOverReceive?: boolean } = {},
 ): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const po = await transition(tx, poId, "RECEIVED", { receivedAt: new Date() });
     const items = await tx
       .select()
@@ -121,6 +125,19 @@ export async function receivePurchaseOrder(
         throw new DomainError("Số lượng nhận phải là số nguyên không âm.");
       }
       override.set(r.itemId, r.qtyReceived);
+    }
+    if (!opts.allowOverReceive) {
+      const over = items.filter((i) => (override.get(i.id) ?? i.qtyOrdered) > i.qtyOrdered);
+      if (over.length > 0) {
+        const skus = await tx
+          .select({ id: products.id, sku: products.sku })
+          .from(products)
+          .where(inArray(products.id, over.map((i) => i.productId)));
+        const detail = over
+          .map((i) => `${skus.find((p) => p.id === i.productId)?.sku}: nhận ${override.get(i.id)}, đặt ${i.qtyOrdered}`)
+          .join("; ");
+        throw new DomainError(`Số nhận vượt số đặt (${detail}). Kiểm tra lại, hoặc tick "Xác nhận nhận vượt" nếu đúng.`);
+      }
     }
     const lines = [];
     for (const item of items) {
@@ -143,7 +160,7 @@ export async function createSuggestedPurchaseOrder(
   db: Db,
   input: { supplierId: number; productIds?: number[] },
 ) {
-  return db.transaction(async (tx) => {
+  return runTx(db, async (tx) => {
     const low = await listLowStock(tx);
     const picked = input.productIds
       ? low.filter((r) => input.productIds!.includes(r.productId))

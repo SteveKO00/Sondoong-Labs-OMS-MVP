@@ -36,6 +36,13 @@ await page.setViewport({ width: 1280, height: 900 });
 const pageErrors = [];
 page.on("pageerror", (e) => pageErrors.push(String(e)));
 page.on("console", (m) => m.type() === "error" && pageErrors.push(m.text()));
+/** Hộp hỏi lại (window.confirm) trước thao tác khó hoàn tác: ghi lại câu hỏi rồi đồng ý. */
+const dialogs = [];
+page.on("dialog", async (d) => {
+  dialogs.push(d.message());
+  await d.accept();
+});
+const lastDialog = () => dialogs.at(-1) ?? "";
 
 const results = [];
 let current = "";
@@ -107,6 +114,7 @@ try {
   await go("/");
   await setRole("ADMIN");
   await act("reset");
+  check(lastDialog().includes("trạng thái demo ban đầu"), "Reset có hộp hỏi lại", lastDialog());
   eq((await dashboardStats()).join("/"), "1/2/2/2", "sau reset: 1 nháp, 2 chờ xuất, 2 chờ thu tiền, 2 SKU sắp hết");
   await shot("u0-dashboard");
 
@@ -206,6 +214,7 @@ try {
   await go("/orders/4");
   eq(await attr("[data-order-status]", "data-order-status"), "CONFIRMED", "SO-000004 đang ở trạng thái đã xác nhận");
   await act("cancel");
+  check(lastDialog().includes("Huỷ đơn SO-000004"), "huỷ đơn có hộp hỏi lại", lastDialog());
   eq(await attr("[data-order-status]", "data-order-status"), "CANCELLED", "đơn đã huỷ");
   eq(await attr("[data-invoice-status]", "data-invoice-status"), "VOID", "hoá đơn chuyển sang đã huỷ");
   const s2014b = await stock("LNS_F2014");
@@ -271,6 +280,21 @@ try {
   await adjust("DECREASE", s301b.available + 1, "UNIT", "Thử giảm quá số đang giữ");
   check((await alertText())?.includes("đang giữ"), "không cho giảm tồn xuống dưới số đang giữ", await alertText());
   eq(Number(await text('[data-stock="onHand"]')), s301b.onHand, "tồn không đổi sau khi bị từ chối");
+  const csv = await page.evaluate(async () => (await fetch("/inventory/export")).text());
+  check(csv.includes("DAMAGE_OUT") && csv.includes("Hàng móp khi bốc xếp"), "xuất sổ kho CSV có dòng hàng huỷ vừa ghi", csv.slice(0, 120));
+
+  // ---------- U-12: nhận vượt số đặt phải xác nhận ----------
+  current = "U-12";
+  await go("/purchase-orders/2");
+  eq(await attr("[data-po-status]", "data-po-status"), "ORDERED", "PO-000002 đang chờ nhận");
+  const recvInputs = await page.$$eval('input[aria-label^="Số thực nhận"]', (els) => els.map((e) => e.getAttribute("aria-label")));
+  for (const label of recvInputs) await fill(`input[aria-label="${label}"]`, 999);
+  await act("receive");
+  check((await alertText())?.includes("vượt"), "nhận vượt mà không tick xác nhận thì bị chặn", await alertText());
+  eq(await attr("[data-po-status]", "data-po-status"), "ORDERED", "đơn nhập vẫn chờ nhận");
+  await page.click('input[data-field="allow-over-receive"]');
+  await act("receive");
+  eq(await attr("[data-po-status]", "data-po-status"), "RECEIVED", "tick xác nhận thì nhận được");
 
   // ---------- U-7: in hoá đơn ----------
   current = "U-7";
@@ -335,7 +359,7 @@ try {
   // ---------- U-11: trang kịch bản UAT ----------
   current = "U-11";
   await go("/uat");
-  eq(await page.$$eval("[data-uat]", (els) => els.length), 9, "trang Kịch bản UAT có 9 kịch bản");
+  eq(await page.$$eval("[data-uat]", (els) => els.length), 11, "trang Kịch bản UAT có 11 kịch bản");
   const starts = await page.$$eval("[data-uat] a", (as) => as.map((a) => a.getAttribute("href")));
   for (const href of [...new Set(starts)]) {
     const res = await page.goto(BASE + href, { waitUntil: "networkidle0" });
@@ -343,6 +367,25 @@ try {
   }
   await go("/uat");
   await shot("u11-uat-page");
+
+  // ---------- U-13: thêm khách sỉ rồi lên đơn ----------
+  current = "U-13";
+  await setRole("SALES");
+  await go("/customers");
+  await fill('input[data-field="code"]', "C-900");
+  await fill('input[data-field="name"]', "Saigon Mart Test");
+  await fill('input[data-field="address"]', "9 Test Rd, Houston, TX");
+  await act("save-partner");
+  check(await exists('tr[data-customer-code="C-900"]'), "khách mới hiện trong danh sách", page.url());
+  await go("/orders/new");
+  const custValue = await page.$$eval('select[name="customerId"] option', (os) => os.find((o) => o.textContent.includes("Saigon Mart Test"))?.value ?? "");
+  check(custValue !== "", "khách mới có trong bảng chọn khi lên đơn");
+  await page.select('select[name="customerId"]', custValue);
+  await setLine(0, p246, "UNIT", 2);
+  await act("save-order");
+  eq(await attr("[data-order-status]", "data-order-status"), "DRAFT", "tạo được đơn nháp cho khách mới");
+  check((await page.content()).includes("Saigon Mart Test"), "đơn hiện tên khách mới");
+  await setRole("ADMIN");
 
   // ---------- U-8: reset ----------
   current = "U-8";
@@ -355,6 +398,8 @@ try {
   eq(`${sEnd.onHand}/${sEnd.reserved}`, `${s0.onHand}/${s0.reserved}`, "tồn LNS246 về như ban đầu");
   await go("/products");
   check(!(await exists('tr[data-product-sku="LNS900"]')), "sản phẩm tạo thử đã bị xoá");
+  await go("/customers");
+  check(!(await exists('tr[data-customer-code="C-900"]')), "khách tạo thử đã bị xoá");
 
   current = "CHUNG";
   check(pageErrors.length === 0, "không có lỗi JavaScript trên trình duyệt", pageErrors.slice(0, 3).join(" | "));

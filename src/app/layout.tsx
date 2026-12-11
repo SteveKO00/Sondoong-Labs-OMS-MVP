@@ -27,7 +27,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <RoleSwitcher role={role} />
               {isDemoMode() && (
                 <ActionForm action={resetDemoAction}>
-                  <SubmitButton variant="secondary" name="reset">
+                  <SubmitButton
+                    variant="secondary"
+                    name="reset"
+                    confirm="Đưa toàn bộ dữ liệu về trạng thái demo ban đầu? Mọi thay đổi đang có sẽ mất."
+                  >
                     Reset dữ liệu demo
                   </SubmitButton>
                 </ActionForm>

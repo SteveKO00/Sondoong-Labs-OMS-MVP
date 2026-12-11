@@ -1,8 +1,7 @@
 # Status
 
-Cập nhật: 2026-12-08
+Cập nhật: 2026-12-11
 
-- Đang làm: OMS MVP 1.0 (`docs/specs/oms-mvp.md`, `docs/plans/oms-mvp.md`, `docs/test-plan.md`).
-- Xong: Step 2–5; ở Step 6 đã có trang Kịch bản UAT (`/uat`) và báo cáo (`docs/REPORT.md`, `docs/REPORT.pdf`).
-- Tiếp theo: deploy Vercel + Neon; điền link live và link Git vào báo cáo rồi xuất lại PDF; chạy `npm run e2e` với `BASE_URL` là link live.
-- Chưa kiểm: bản deploy thật trên Vercel + Neon.
+- Đang làm: OMS MVP 1.0, UAT Gate theo `docs/test-plan.md` (73 test case, 14 kịch bản UAT, 12 kiểm tra Build & Live).
+- Xong: dựng lại repo từ bản trước; 11 test mới; vá P0/P1 (khoá Reset, hỏi lại, nhận vượt, khách / NCC, xuất sổ kho CSV); CI. Gate local L1–L3 xanh (`docs/reports/step7-verify.md`).
+- Tiếp theo: deploy Vercel + Neon; chạy L4 (`BASE_URL=<link live> npm run e2e`); điền link vào `docs/REPORT.md` và xuất PDF.

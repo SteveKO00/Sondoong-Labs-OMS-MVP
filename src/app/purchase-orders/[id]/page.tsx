@@ -98,7 +98,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: Prom
         )}
         {(po.status === "DRAFT" || po.status === "ORDERED") && canWrite && (
           <ActionForm action={cancelPoAction} hidden={hidden}>
-            <SubmitButton variant="danger" name="cancel">
+            <SubmitButton variant="danger" name="cancel" confirm={`Huỷ đơn nhập ${po.poNo}?`}>
               Huỷ đơn nhập
             </SubmitButton>
           </ActionForm>
@@ -144,8 +144,12 @@ export default async function PurchaseOrderDetailPage({ params }: { params: Prom
             {table}
             <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 px-4 py-3">
               <SubmitButton name="receive">Nhận hàng</SubmitButton>
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input type="checkbox" name="allowOverReceive" data-field="allow-over-receive" />
+                Xác nhận nhận vượt số đặt
+              </label>
               <span className="text-xs text-slate-500">
-                Nhận 1 lần. Nhập 0 cho dòng không về; số thực nhận có thể khác số đặt.
+                Nhận 1 lần. Nhập 0 cho dòng không về; nhận nhiều hơn số đặt phải tick xác nhận.
               </span>
             </div>
           </ActionForm>

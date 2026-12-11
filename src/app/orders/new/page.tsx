@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function NewOrderPage({ searchParams }: { searchParams: Promise<{ channel?: string }> }) {
   const channel = (await searchParams).channel === "ECOMMERCE" ? "ECOMMERCE" : "WHOLESALE";
   const db = getDb();
-  const [products, customers] = await Promise.all([loadEditorProducts(db), listCustomers(db, "WHOLESALE")]);
+  const [products, customers] = await Promise.all([loadEditorProducts(db), listCustomers(db, "WHOLESALE").then((rows) => rows.filter((c) => c.isActive))]);
   const tab = (active: boolean) =>
     `rounded-full px-3 py-1 text-sm ${active ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200"}`;
   return (

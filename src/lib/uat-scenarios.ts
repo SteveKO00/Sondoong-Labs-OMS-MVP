@@ -7,7 +7,7 @@ export type UatScenario = {
   expected: string[];
 };
 
-/** Kịch bản để người dùng nghiệp vụ tự chạy UAT. Tương ứng U-1..U-10 trong docs/test-plan.md. */
+/** Kịch bản để người dùng nghiệp vụ tự chạy UAT. Tương ứng U-1..U-13 trong docs/test-plan.md. */
 export const UAT_SCENARIOS: UatScenario[] = [
   {
     id: "UAT-1",
@@ -122,5 +122,34 @@ export const UAT_SCENARIOS: UatScenario[] = [
     start: { href: "/", label: "Tổng quan" },
     steps: ["Bấm Reset dữ liệu demo ở góc trên bên phải."],
     expected: ["Mọi dữ liệu về trạng thái ban đầu: 7 đơn bán, 3 đơn nhập, 2 SKU sắp hết."],
+  },
+  {
+    id: "UAT-10",
+    title: "Nhận hàng vượt số đặt",
+    role: "Kho",
+    start: { href: "/purchase-orders", label: "Đơn nhập" },
+    steps: [
+      "Vai trò Kho: mở đơn nhập PO-000002 (đã đặt).",
+      "Nhập số thực nhận lớn hơn số đặt, bấm Nhận hàng.",
+      "Tick Xác nhận nhận vượt số đặt, bấm Nhận hàng lại.",
+    ],
+    expected: [
+      "Lần đầu bị chặn, báo SKU nhận bao nhiêu, đặt bao nhiêu; tồn kho không đổi.",
+      "Lần sau nhận được, tồn thực cộng đúng số thực nhận, sổ kho có dòng Nhập kho.",
+    ],
+  },
+  {
+    id: "UAT-11",
+    title: "Khách sỉ mới và xuất sổ kho",
+    role: "Sales → Kho",
+    start: { href: "/customers", label: "Khách sỉ" },
+    steps: [
+      "Vai trò Sales: thêm khách sỉ mới (mã, tên, địa chỉ), rồi tạo đơn nháp cho khách đó.",
+      "Vai trò Kho: ở trang Tồn kho chọn khoảng ngày, bấm Xuất sổ kho.",
+    ],
+    expected: [
+      "Khách mới xuất hiện trong bảng chọn khi lên đơn; Bill to / Ship to lấy theo địa chỉ khách.",
+      "File CSV mở được bằng Excel, mỗi dòng là một biến động kho kèm số dư sau biến động.",
+    ],
   },
 ];

@@ -1,5 +1,5 @@
 import { SuggestPoForm } from "@/components/suggest-po-form";
-import { Card, PageHeader, StockBadge, TableWrap, TextLink } from "@/components/ui";
+import { BTN, Card, INPUT, PageHeader, StockBadge, TableWrap, TextLink } from "@/components/ui";
 import { formatBaseQty } from "@/domain/uom";
 import { can } from "@/lib/permissions";
 import { getRole } from "@/lib/role";
@@ -18,7 +18,21 @@ export default async function InventoryPage() {
       <PageHeader
         title="Tồn kho"
         subtitle={`${stock.length} sản phẩm, ${low.length} sắp hết hàng. Số lượng tính theo đơn vị lẻ; khả dụng = tồn thực − đang giữ.`}
-      />
+      >
+        <form action="/inventory/export" method="get" className="flex flex-wrap items-end gap-2 text-sm" data-form="export-ledger">
+          <label className="flex flex-col text-xs text-slate-600">
+            Từ ngày
+            <input type="date" name="from" className={INPUT} />
+          </label>
+          <label className="flex flex-col text-xs text-slate-600">
+            Đến ngày
+            <input type="date" name="to" className={INPUT} />
+          </label>
+          <button type="submit" className={BTN.secondary} data-action="export-ledger">
+            Xuất sổ kho (Excel/CSV)
+          </button>
+        </form>
+      </PageHeader>
       <Card title="Sắp hết hàng">
         <SuggestPoForm low={low} suppliers={suppliers} canCreate={can(role, "po.write")} />
       </Card>

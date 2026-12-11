@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { DomainError } from "@/domain/errors";
 import type { Db } from "../db/client";
 import { seedDatabase } from "../db/seed";
+import { runExclusiveTx } from "../db/tx";
 
 export function isDemoMode(): boolean {
   return process.env.DEMO_MODE === "true";
@@ -12,7 +13,8 @@ export async function resetDemoData(db: Db): Promise<void> {
   if (!isDemoMode()) {
     throw new DomainError("Reset dữ liệu chỉ dùng được khi DEMO_MODE=true.");
   }
-  await db.transaction(async (tx) => {
+  // Link live dùng chung DB: reset chờ thao tác đang chạy xong, nhiều lần reset thì xếp hàng.
+  await runExclusiveTx(db, async (tx) => {
     await tx.execute(sql`
       TRUNCATE TABLE
         stock_movements, stock_levels, invoices, sales_order_items, sales_orders,

@@ -73,7 +73,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         )}
         {(order.status === "DRAFT" || order.status === "CONFIRMED") && canWrite && (
           <ActionForm action={cancelOrderAction} hidden={hidden}>
-            <SubmitButton variant="danger" name="cancel">
+            <SubmitButton variant="danger" name="cancel" confirm={`Huỷ đơn ${order.orderNo}? Hàng đang giữ sẽ được nhả và hoá đơn (nếu có) bị huỷ.`}>
               Huỷ đơn
             </SubmitButton>
           </ActionForm>

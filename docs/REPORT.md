@@ -29,8 +29,9 @@ MVP 1.0 là một web app gom ba việc đó về một nguồn số liệu duy 
 | Tồn kho 1 kho: tồn thực / đang giữ / khả dụng | Đa kho, lô và hạn dùng (FEFO) |
 | Sổ kho, điều chỉnh kiểm kê, hàng huỷ | Trả hàng, công nợ, thanh toán từng phần |
 | Cảnh báo tồn thấp, đơn nhập đề xuất, nhận hàng | Nhận hàng nhiều đợt, dự báo nhu cầu |
-| Danh mục, bảng giá theo đơn vị | Hoá đơn điện tử, thuế |
+| Danh mục, bảng giá theo đơn vị; khách sỉ, nhà cung cấp | Hoá đơn điện tử, thuế |
 | Chế độ demo: dữ liệu mẫu, Reset, kịch bản UAT | |
+| Xuất sổ kho CSV mở bằng Excel | |
 
 ## 2. Business flow
 
@@ -128,6 +129,9 @@ erDiagram
 | Sửa đơn đã xác nhận | Chỉ đơn nháp sửa được |
 | Đổi giá sau khi lên đơn | Snapshot giá trên dòng đơn |
 | Nhận một đơn nhập 2 lần | Kiểm tra trạng thái ĐÃ ĐẶT → ĐÃ NHẬN |
+| Gõ nhầm số nhận (910 thay vì 9) | Nhận vượt số đặt phải tick xác nhận |
+| Bán SKU đã ngừng kinh doanh | Không xác nhận được đơn nháp chứa SKU đó; đơn đã xác nhận vẫn xuất được |
+| Nhiều người bấm Reset trên link chung | Khoá advisory: Reset chờ thao tác đang chạy, các lần Reset xếp hàng |
 | Điều chỉnh làm tồn thực < đang giữ | Từ chối ở service + CHECK |
 | Xoá sản phẩm đã có giao dịch | Chỉ cho ngừng kinh doanh, không xoá |
 
@@ -164,9 +168,10 @@ Danh sách test case chi tiết nằm ở `docs/test-plan.md`; test được vi�
 
 | Lớp | Nội dung | Kết quả |
 |---|---|---|
-| Test nghiệp vụ | 59 test: quy đổi đơn vị, state machine, vòng đời đơn bán, đơn nhập, điều chỉnh, cảnh báo, danh mục, ràng buộc database | Pass |
-| Test đồng thời (Postgres thật) | 6 test: hai đơn tranh hết tồn một SKU; bấm xuất kho / nhận hàng 5 lần cùng lúc; 10 điều chỉnh đồng thời; nhập trùng đơn sàn cùng lúc; không deadlock | Pass |
-| UAT trên trình duyệt | 11 kịch bản, 94 điểm kiểm tra, chạy tự động bằng headless Chrome trên bản build production, gồm cả màn hình điện thoại 390px | Pass |
+| Test nghiệp vụ | 72 test: quy đổi đơn vị, state machine, vòng đời đơn bán, đơn nhập, điều chỉnh, cảnh báo, danh mục, ràng buộc database, phân quyền phía server, dữ liệu nhập bậy, bất biến kiến trúc | Pass |
+| Test đồng thời (Postgres thật) | 8 test: hai đơn tranh hết tồn một SKU; bấm xuất kho / nhận hàng 5 lần cùng lúc; 10 điều chỉnh đồng thời; nhập trùng đơn sàn cùng lúc; không deadlock; Reset chen giữa thao tác | Pass |
+| UAT trên trình duyệt | 14 kịch bản, 108 điểm kiểm tra, chạy tự động bằng headless Chrome trên bản build production, gồm cả màn hình điện thoại 390px | Pass |
+| CI | GitHub Actions chạy 3 lớp trên mỗi pull request | Pass |
 
 Các lớp trên chạy với PostgreSQL cục bộ. _[Sau khi deploy: chạy lại kịch bản UAT trên link live và ghi kết quả ở đây.]_
 
@@ -181,6 +186,8 @@ Các lớp trên chạy với PostgreSQL cục bộ. _[Sau khi deploy: chạy l�
 - **Nhận hàng theo số thực nhận.** Hàng về thiếu thì ghi đúng số về, chênh lệch hiện rõ trên đơn nhập.
 - **Hàng huỷ là một loại biến động riêng**, bắt buộc ghi lý do (file Excel của kho có cột "hàng huỷ").
 - **Sổ kho ghi người thao tác** theo vai trò, làm nền cho audit log sau này.
+- **Xuất sổ kho ra CSV/Excel** theo khoảng ngày, để thủ kho đối chiếu với file Excel đang dùng trong thời gian chuyển đổi.
+- **Chặn gõ nhầm khi nhận hàng**: nhận vượt số đặt phải xác nhận.
 - **Trang "Kịch bản UAT" và nút Reset** để người dùng nghiệp vụ tự kiểm thử nhiều lần mà không cần hướng dẫn.
 
 ### Đề xuất cho giai đoạn sau
@@ -188,7 +195,7 @@ Các lớp trên chạy với PostgreSQL cục bộ. _[Sau khi deploy: chạy l�
 - **Lô và hạn sử dụng (FEFO).** Với thực phẩm, xuất lô gần hết hạn trước và cảnh báo hàng cận date quan trọng ngang cảnh báo hết hàng.
 - **Số ngày tồn còn lại.** Tính từ tốc độ bán gần đây để đặt ngưỡng nhập theo thời gian giao hàng của nhà cung cấp, thay cho ngưỡng cố định.
 - **Tích hợp API sàn** (Walmart Marketplace, Amazon): kéo đơn tự động, đẩy tồn khả dụng ngược lên sàn để không bán vượt.
-- **Xuất sổ kho ra Excel** đúng dạng bảng theo ngày mà thủ kho đang dùng, để chuyển đổi dần.
+- **Xuất sổ kho dạng bảng theo ngày** (cột là ngày, như file Excel hiện tại), bên cạnh bản CSV từng dòng đã có.
 - **Công nợ khách sỉ**: hạn thanh toán, thanh toán từng phần, báo cáo tuổi nợ.
 - **Trả hàng và nhập lại kho**, đa kho, quét mã vạch khi xuất nhập.
 - **Báo giá cho khách** xuất từ bảng giá thành PDF theo từng nhóm khách.
@@ -197,8 +204,6 @@ Các lớp trên chạy với PostgreSQL cục bộ. _[Sau khi deploy: chạy l�
 
 - Không có đăng nhập; vai trò chỉ để minh hoạ phân việc, không phải bảo mật.
 - Mỗi đơn nhập chỉ nhận một lần; chưa hỗ trợ giao nhiều đợt.
-- Chưa có màn hình thêm khách sỉ và nhà cung cấp (dùng dữ liệu mẫu).
-- Nhập số thực nhận lớn bất thường chưa được hỏi lại.
 - Một kho, một loại tiền (USD), chưa có thuế và chiết khấu.
 
 ## 8. Ảnh màn hình

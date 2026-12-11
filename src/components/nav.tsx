@@ -14,6 +14,8 @@ const ITEMS = [
   { href: "/inventory", label: "Tồn kho" },
   { href: "/purchase-orders", label: "Đơn nhập" },
   { href: "/products", label: "Sản phẩm" },
+  { href: "/customers", label: "Khách sỉ" },
+  { href: "/suppliers", label: "Nhà cung cấp" },
   { href: "/uat", label: "Kịch bản UAT" },
 ];
 

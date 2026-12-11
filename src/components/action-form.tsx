@@ -39,14 +39,23 @@ export function SubmitButton({
   children,
   variant = "primary",
   name,
+  confirm,
 }: {
   children: ReactNode;
   variant?: keyof typeof BTN;
   name?: string;
+  /** Câu hỏi lại trước thao tác khó hoàn tác (huỷ, reset). */
+  confirm?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={BTN[variant]} data-action={name}>
+    <button
+      type="submit"
+      disabled={pending}
+      className={BTN[variant]}
+      data-action={name}
+      onClick={confirm ? (e) => { if (!window.confirm(confirm)) e.preventDefault(); } : undefined}
+    >
       {pending ? "Đang xử lý…" : children}
     </button>
   );

@@ -5,6 +5,7 @@ import { assertOrderTransition, type OrderStatus } from "@/domain/order-status";
 import { toBaseQty, type Uom } from "@/domain/uom";
 import { docNo } from "@/lib/doc-no";
 import type { Db } from "../db/client";
+import { runTx } from "../db/tx";
 import { customers, invoices, products, productUoms, salesOrderItems, salesOrders, stockLevels } from "../db/schema";
 import { releaseReservation, reserveStock, shipReservedStock } from "./inventory.service";
 import { issueInvoice, markInvoicePaid, voidInvoice } from "./invoice.service";
@@ -51,6 +52,7 @@ async function buildItems(tx: Db, lines: OrderLineInput[]) {
 async function createDraftInTx(tx: Db, input: CreateOrderInput) {
   const [customer] = await tx.select().from(customers).where(eq(customers.id, input.customerId));
   if (!customer) throw new DomainError("Khách hàng không tồn tại.");
+  if (!customer.isActive) throw new DomainError(`Khách hàng ${customer.code} đã ngừng giao dịch.`);
   const items = await buildItems(tx, input.lines);
   const [row] = await tx
     .insert(salesOrders)
@@ -74,7 +76,7 @@ async function createDraftInTx(tx: Db, input: CreateOrderInput) {
 }
 
 export async function createDraftOrder(db: Db, input: CreateOrderInput) {
-  return db.transaction((tx) => createDraftInTx(tx, input));
+  return runTx(db, (tx) => createDraftInTx(tx, input));
 }
 
 /** Khoá đơn, kiểm tra state machine, rồi đổi trạng thái có điều kiện (chống bấm 2 lần). */
@@ -106,7 +108,7 @@ export async function updateDraftOrder(
   orderId: number,
   input: { lines: OrderLineInput[]; note?: string },
 ): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const [order] = await tx.select().from(salesOrders).where(eq(salesOrders.id, orderId)).for("update");
     if (!order) throw new DomainError("Đơn hàng không tồn tại.");
     if (order.status !== "DRAFT") throw new DomainError("Chỉ đơn nháp mới sửa được.");
@@ -120,11 +122,24 @@ export async function updateDraftOrder(
   });
 }
 
+/** SKU đã ngừng kinh doanh không được xác nhận bán (đơn đã CONFIRMED trước đó vẫn xuất được). */
+async function assertAllActive(tx: Db, productIds: number[]) {
+  const rows = await tx
+    .select({ sku: products.sku, isActive: products.isActive })
+    .from(products)
+    .where(inArray(products.id, [...new Set(productIds)]));
+  const inactive = rows.filter((r) => !r.isActive).map((r) => r.sku);
+  if (inactive.length > 0) {
+    throw new DomainError(`Không xác nhận được: ${inactive.join(", ")} đã ngừng kinh doanh. Sửa đơn để bỏ dòng này.`);
+  }
+}
+
 /** DRAFT -> CONFIRMED: giữ hàng và sinh invoice. Thiếu hàng thì rollback toàn bộ. */
 export async function confirmOrder(db: Db, orderId: number): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const now = new Date();
     const { order, items } = await transition(tx, orderId, "CONFIRMED", { confirmedAt: now });
+    await assertAllActive(tx, items.map((i) => i.productId));
     await reserveStock(tx, items);
     await issueInvoice(tx, orderId, order.totalCents, now);
   });
@@ -132,7 +147,7 @@ export async function confirmOrder(db: Db, orderId: number): Promise<void> {
 
 /** CONFIRMED -> SHIPPED: trừ kho, ghi ledger. */
 export async function shipOrder(db: Db, orderId: number, createdBy?: string): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const { order, items } = await transition(tx, orderId, "SHIPPED", { shippedAt: new Date() });
     await shipReservedStock(tx, items, { orderId, orderNo: order.orderNo, createdBy });
   });
@@ -140,7 +155,7 @@ export async function shipOrder(db: Db, orderId: number, createdBy?: string): Pr
 
 /** SHIPPED -> COMPLETED: đã thu tiền, invoice PAID. */
 export async function completeOrder(db: Db, orderId: number): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const now = new Date();
     await transition(tx, orderId, "COMPLETED", { completedAt: now });
     await markInvoicePaid(tx, orderId, now);
@@ -149,7 +164,7 @@ export async function completeOrder(db: Db, orderId: number): Promise<void> {
 
 /** DRAFT/CONFIRMED -> CANCELLED: đơn CONFIRMED thì nhả hàng và VOID invoice. */
 export async function cancelOrder(db: Db, orderId: number): Promise<void> {
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const { order, items } = await transition(tx, orderId, "CANCELLED", { cancelledAt: new Date() });
     if (order.status === "CONFIRMED") {
       await releaseReservation(tx, items);
@@ -193,8 +208,7 @@ export async function importEcommerceOrder(db: Db, input: ImportEcommerceInput):
   if (!input.buyerName.trim()) throw new DomainError("Đơn sàn phải có tên người mua.");
 
   const duplicate = () => new DomainError(`Đơn ${platform} #${externalOrderId} đã tồn tại.`);
-  const created = await db
-    .transaction(async (tx) => {
+  const created = await runTx(db, async (tx) => {
     const dup = await tx
       .select({ orderNo: salesOrders.orderNo })
       .from(salesOrders)

@@ -1,8 +1,9 @@
-import { asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { DomainError, InsufficientStockError, type Shortage } from "@/domain/errors";
 import { availableQty, isLowStock } from "@/domain/stock";
 import type { UomFactor } from "@/domain/uom";
 import type { Db } from "../db/client";
+import { runTx } from "../db/tx";
 import {
   products,
   productUoms,
@@ -166,7 +167,7 @@ export async function adjustStock(db: Db, input: AdjustStockInput): Promise<void
   }
   const note = input.note.trim();
   if (!note) throw new DomainError("Phải ghi lý do điều chỉnh.");
-  await db.transaction(async (tx) => {
+  await runTx(db, async (tx) => {
     const st = (await lockStock(tx, [input.productId])).get(input.productId);
     if (!st) throw new DomainError("Sản phẩm không tồn tại.");
     const next = st.onHand + input.qtyDelta;
@@ -275,4 +276,53 @@ export async function listMovements(db: Db, opts: { productId?: number; limit?: 
     .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
     .limit(opts.limit ?? 500);
   return q;
+}
+
+function csvCell(v: string | number | null | undefined): string {
+  const t = v === null || v === undefined ? "" : String(v);
+  return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+}
+
+/**
+ * Sổ kho dạng CSV (mở được bằng Excel), cũ trước mới sau, để thủ kho đối chiếu với file Excel đang dùng.
+ * `from` / `to` là ngày (UTC), tính trọn ngày `to`.
+ */
+export async function exportMovementsCsv(db: Db, opts: { from?: Date; to?: Date } = {}): Promise<string> {
+  const conds = [];
+  if (opts.from) conds.push(gte(stockMovements.createdAt, opts.from));
+  if (opts.to) conds.push(lt(stockMovements.createdAt, new Date(opts.to.getTime() + 86_400_000)));
+  const rows = await db
+    .select({
+      createdAt: stockMovements.createdAt,
+      sku: products.sku,
+      name: products.name,
+      type: stockMovements.type,
+      qtyDelta: stockMovements.qtyDelta,
+      balanceAfter: stockMovements.balanceAfter,
+      refType: stockMovements.refType,
+      refId: stockMovements.refId,
+      note: stockMovements.note,
+      createdBy: stockMovements.createdBy,
+    })
+    .from(stockMovements)
+    .innerJoin(products, eq(products.id, stockMovements.productId))
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(asc(stockMovements.createdAt), asc(stockMovements.id));
+  const header = ["date", "sku", "name", "type", "qty_delta", "balance_after", "ref", "note", "created_by"];
+  const lines = rows.map((r) =>
+    [
+      r.createdAt.toISOString(),
+      r.sku,
+      r.name,
+      r.type,
+      r.qtyDelta,
+      r.balanceAfter,
+      r.refId ? `${r.refType}#${r.refId}` : r.refType,
+      r.note,
+      r.createdBy,
+    ]
+      .map(csvCell)
+      .join(","),
+  );
+  return [header.join(","), ...lines].join("\n") + "\n";
 }

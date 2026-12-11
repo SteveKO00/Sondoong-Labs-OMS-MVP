@@ -1,8 +1,14 @@
 {
   "base": "http://localhost:3000",
-  "total": 94,
+  "total": 108,
   "failed": 0,
   "results": [
+    {
+      "id": "U-0",
+      "ok": true,
+      "what": "Reset có hộp hỏi lại",
+      "detail": ""
+    },
     {
       "id": "U-0",
       "ok": true,
@@ -186,6 +192,12 @@
     {
       "id": "U-4",
       "ok": true,
+      "what": "huỷ đơn có hộp hỏi lại",
+      "detail": ""
+    },
+    {
+      "id": "U-4",
+      "ok": true,
       "what": "đơn đã huỷ",
       "detail": ""
     },
@@ -325,6 +337,36 @@
       "id": "U-6",
       "ok": true,
       "what": "tồn không đổi sau khi bị từ chối",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "xuất sổ kho CSV có dòng hàng huỷ vừa ghi",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "PO-000002 đang chờ nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "nhận vượt mà không tick xác nhận thì bị chặn",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "đơn nhập vẫn chờ nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "tick xác nhận thì nhận được",
       "detail": ""
     },
     {
@@ -486,7 +528,7 @@
     {
       "id": "U-11",
       "ok": true,
-      "what": "trang Kịch bản UAT có 9 kịch bản",
+      "what": "trang Kịch bản UAT có 11 kịch bản",
       "detail": ""
     },
     {
@@ -538,6 +580,42 @@
       "detail": ""
     },
     {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /purchase-orders mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /customers mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "khách mới hiện trong danh sách",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "khách mới có trong bảng chọn khi lên đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "tạo được đơn nháp cho khách mới",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "đơn hiện tên khách mới",
+      "detail": ""
+    },
+    {
       "id": "U-8",
       "ok": true,
       "what": "sau reset: số liệu tổng quan về như ban đầu",
@@ -559,6 +637,12 @@
       "id": "U-8",
       "ok": true,
       "what": "sản phẩm tạo thử đã bị xoá",
+      "detail": ""
+    },
+    {
+      "id": "U-8",
+      "ok": true,
+      "what": "khách tạo thử đã bị xoá",
       "detail": ""
     },
     {

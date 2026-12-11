@@ -60,6 +60,6 @@ export async function receivePoAction(_prev: ActionState, fd: FormData): Promise
       }
       return { itemId: item.id, qtyReceived: Number(raw) };
     });
-    await receivePurchaseOrder(db, id, received, actor);
+    await receivePurchaseOrder(db, id, received, actor, { allowOverReceive: fd.get("allowOverReceive") === "on" });
   });
 }

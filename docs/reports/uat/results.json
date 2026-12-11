@@ -1,0 +1,655 @@
+{
+  "base": "http://localhost:3000",
+  "total": 108,
+  "failed": 0,
+  "results": [
+    {
+      "id": "U-0",
+      "ok": true,
+      "what": "Reset có hộp hỏi lại",
+      "detail": ""
+    },
+    {
+      "id": "U-0",
+      "ok": true,
+      "what": "sau reset: 1 nháp, 2 chờ xuất, 2 chờ thu tiền, 2 SKU sắp hết",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "tạo đơn nháp và chuyển sang trang chi tiết",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "đơn mới ở trạng thái nháp",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "tổng tiền 3 thùng x $47.88",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "đơn nháp chưa có hoá đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "đơn nháp không ảnh hưởng tồn kho",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "xác nhận xong: đã xác nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "hoá đơn được sinh, chưa thanh toán",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "Sales không thấy nút Xuất kho",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "xác nhận: giữ 36 lẻ, tồn thực không đổi",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "Kho không thấy nút Huỷ đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "xuất kho xong: đã xuất kho",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "xuất kho: tồn thực giảm 36, nhả giữ hàng",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "sổ kho có dòng xuất bán -36 trên cùng",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "loại dòng sổ kho là xuất bán",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "hoàn tất đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "hoá đơn đã thanh toán",
+      "detail": ""
+    },
+    {
+      "id": "U-1",
+      "ok": true,
+      "what": "đơn hoàn tất không còn nút huỷ",
+      "detail": ""
+    },
+    {
+      "id": "U-2",
+      "ok": true,
+      "what": "trang đơn nháp cảnh báo trước LNS274 thiếu hàng",
+      "detail": ""
+    },
+    {
+      "id": "U-2",
+      "ok": true,
+      "what": "bấm xác nhận: báo đúng SKU, số cần, số khả dụng",
+      "detail": ""
+    },
+    {
+      "id": "U-2",
+      "ok": true,
+      "what": "đơn vẫn là nháp",
+      "detail": ""
+    },
+    {
+      "id": "U-2",
+      "ok": true,
+      "what": "tồn kho không đổi",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "đơn sàn đủ hàng vào thẳng đã xác nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "tổng tiền 2 x $7.11",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "đơn sàn cũng có hoá đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "giữ 2 lẻ cho đơn sàn",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "nhập lại cùng mã đơn sàn bị chặn",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "vẫn ở form nhập, không tạo đơn thứ 2",
+      "detail": ""
+    },
+    {
+      "id": "U-3",
+      "ok": true,
+      "what": "tổng số đơn là 9 (7 seed + U-1 + U-3)",
+      "detail": ""
+    },
+    {
+      "id": "U-4",
+      "ok": true,
+      "what": "SO-000004 đang ở trạng thái đã xác nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-4",
+      "ok": true,
+      "what": "huỷ đơn có hộp hỏi lại",
+      "detail": ""
+    },
+    {
+      "id": "U-4",
+      "ok": true,
+      "what": "đơn đã huỷ",
+      "detail": ""
+    },
+    {
+      "id": "U-4",
+      "ok": true,
+      "what": "hoá đơn chuyển sang đã huỷ",
+      "detail": ""
+    },
+    {
+      "id": "U-4",
+      "ok": true,
+      "what": "nhả 30 lẻ đã giữ, tồn thực không đổi",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "danh sách sắp hết đúng 2 SKU",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "SKU đã có hàng đang về (LNS_F2015) mặc định không chọn",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "quên chọn nhà cung cấp thì báo lỗi",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "tạo đơn nhập đề xuất và chuyển sang trang chi tiết",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "đơn nhập đề xuất ở trạng thái nháp",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "đề xuất 10 thùng LNS274",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "đã đặt hàng",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "đặt hàng: tồn chưa đổi, đang về 100 lẻ",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "đã nhận hàng",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "nhận 9 thùng: tồn 130, hết đang về, cờ tắt",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "sổ kho có dòng nhập kho +90",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "loại dòng sổ kho là nhập kho",
+      "detail": ""
+    },
+    {
+      "id": "U-5",
+      "ok": true,
+      "what": "đơn đã nhận không còn nút Nhận hàng",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "ghi hàng huỷ vào sổ kho",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "hàng huỷ -3",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "lý do được lưu",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "kiểm kê tăng 1 thùng = +48 lẻ",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "tồn thực = ban đầu - 3 + 48",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "thiếu lý do thì bị từ chối",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "không cho giảm tồn xuống dưới số đang giữ",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "tồn không đổi sau khi bị từ chối",
+      "detail": ""
+    },
+    {
+      "id": "U-6",
+      "ok": true,
+      "what": "xuất sổ kho CSV có dòng hàng huỷ vừa ghi",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "PO-000002 đang chờ nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "nhận vượt mà không tick xác nhận thì bị chặn",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "đơn nhập vẫn chờ nhận",
+      "detail": ""
+    },
+    {
+      "id": "U-12",
+      "ok": true,
+      "what": "tick xác nhận thì nhận được",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"INVOICE\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"INV-\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"LNS Wholesale\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"Bill to\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"Ship to\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"LNS246\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"Sriracha Chilli Sauce 830G\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"3 thùng\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "hoá đơn có \"$47.88\"",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "tổng hoá đơn khớp đơn hàng",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "bản in ẩn thanh điều hướng",
+      "detail": ""
+    },
+    {
+      "id": "U-7",
+      "ok": true,
+      "what": "xuất được file PDF hoá đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-10",
+      "ok": true,
+      "what": "Sales không thấy nút Thêm sản phẩm",
+      "detail": ""
+    },
+    {
+      "id": "U-10",
+      "ok": true,
+      "what": "tạo sản phẩm mới, hiện trong bảng giá",
+      "detail": ""
+    },
+    {
+      "id": "U-10",
+      "ok": true,
+      "what": "sản phẩm mới có tồn 0 và được gắn cờ sắp hết",
+      "detail": ""
+    },
+    {
+      "id": "U-10",
+      "ok": true,
+      "what": "sửa giá thùng LNS217 thành $25.50",
+      "detail": ""
+    },
+    {
+      "id": "U-10",
+      "ok": true,
+      "what": "đơn cũ SO-000001 giữ nguyên giá đã chốt (10 thùng LNS217 vẫn $24.00)",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: / không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /orders không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /orders/1 không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /orders/new không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /inventory không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /purchase-orders không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /products không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /invoices/1 không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-9",
+      "ok": true,
+      "what": "điện thoại 390px: /uat không tràn ngang",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "trang Kịch bản UAT có 11 kịch bản",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /orders/new mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /orders?status=DRAFT mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /orders/new?channel=ECOMMERCE mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /orders?status=CONFIRMED mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu / mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /inventory mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /invoices mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /products mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /purchase-orders mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-11",
+      "ok": true,
+      "what": "liên kết bắt đầu /customers mở được",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "khách mới hiện trong danh sách",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "khách mới có trong bảng chọn khi lên đơn",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "tạo được đơn nháp cho khách mới",
+      "detail": ""
+    },
+    {
+      "id": "U-13",
+      "ok": true,
+      "what": "đơn hiện tên khách mới",
+      "detail": ""
+    },
+    {
+      "id": "U-8",
+      "ok": true,
+      "what": "sau reset: số liệu tổng quan về như ban đầu",
+      "detail": ""
+    },
+    {
+      "id": "U-8",
+      "ok": true,
+      "what": "còn đúng 7 đơn seed",
+      "detail": ""
+    },
+    {
+      "id": "U-8",
+      "ok": true,
+      "what": "tồn LNS246 về như ban đầu",
+      "detail": ""
+    },
+    {
+      "id": "U-8",
+      "ok": true,
+      "what": "sản phẩm tạo thử đã bị xoá",
+      "detail": ""
+    },
+    {
+      "id": "U-8",
+      "ok": true,
+      "what": "khách tạo thử đã bị xoá",
+      "detail": ""
+    },
+    {
+      "id": "CHUNG",
+      "ok": true,
+      "what": "không có lỗi JavaScript trên trình duyệt",
+      "detail": ""
+    }
+  ]
+}
